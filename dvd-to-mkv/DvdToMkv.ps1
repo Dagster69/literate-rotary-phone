@@ -177,7 +177,8 @@ function Add-Result($it, $r, [string]$outcome, [int]$secs) {
         AudioTracks = (Get-Prop $r 'Audio' ''); SubtitleTracks = (Get-Prop $r 'Subs' '')
         Method = (Get-Prop $r 'Method' ''); Seconds = $secs; Input = $it.Input; Output = $it.Out
     }
-    try { $row | Export-Csv -LiteralPath $script:ResultsFile -Append -NoTypeInformation -Encoding UTF8 } catch { }
+    try { $row | Export-Csv -LiteralPath $script:ResultsFile -Append -NoTypeInformation -Encoding UTF8 }
+    catch { Write-Log ("COULD NOT WRITE RESULTS ROW for {0}\{1} ({2}): {3} - is DvdToMkv_results.csv open in Excel?" -f $it.Genre, $it.Name, $outcome, $_.Exception.Message) }
 }
 
 function Update-Selection {
