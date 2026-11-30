@@ -18,7 +18,9 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$Log = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'DvdToMkv_2026-11-28.log'),
+    [string]$Log = ((Get-ChildItem -LiteralPath ([Environment]::GetFolderPath('MyDocuments')) -Filter 'DvdToMkv_*.log' -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match '^DvdToMkv_\d{4}-\d{2}-\d{2}\.log$' } |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName),
     [string]$Results = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'DvdToMkv_results.csv'),
     [string]$SourceRoot = '\\NASDE4EB7\Multimedia\Danes vids',
     [string]$OutputRoot = '\\NASDE4EB7\Multimedia\MKV Movies'
