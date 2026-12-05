@@ -29,7 +29,8 @@ param(
     [string[]]$IncludeCheck = @('SOURCE_CODE', '47 RONIN', 'THE_SOCIAL_NETWORK_', 'THIS_CHRISTMAS', 'ONCE_UPON_A_TIME_IN_HOLLYWOOD',
                                 'JESUS_OF_NAZARETH_D1', 'Tron Legacy', 'Brothers', 'Scanners'),
     [string[]]$Only = @(),
-    [int]$Limit = 0
+    [int]$Limit = 0,
+    [switch]$NoSubtitles
 )
 
 $ErrorActionPreference = 'Stop'
@@ -116,6 +117,29 @@ Write-Host ('{0} films to retry. Ripping goes to {1}. Each film can take 10 to 6
 Write-Host ''
 $report = New-Object System.Collections.ArrayList
 $n = 0
+
+# -NoSubtitles: tell MakeMKV to keep only the video and audio tracks. Some DVD Cloner copies have subtitle
+# tracks with wild timestamps that crash MakeMKV's MKV writer ("TimecodeDelay"). The setting is put in
+# MakeMKV's settings.conf for this run only, and the original file is put back afterwards.
+$confDir = Join-Path $env:USERPROFILE '.MakeMKV'
+$conf = Join-Path $confDir 'settings.conf'
+$confExisted = Test-Path -LiteralPath $conf
+$confBackup = $null
+if ($NoSubtitles) {
+    New-Item -ItemType Directory -Path $confDir -Force | Out-Null
+    $lines = @()
+    if ($confExisted) {
+        $confBackup = Join-Path $confDir ('settings.conf.bak-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+        Copy-Item -LiteralPath $conf -Destination $confBackup
+        $lines = @(Get-Content -LiteralPath $conf)
+    }
+    $lines = @($lines | Where-Object { $_ -notmatch '^\s*app_DefaultSelectionString\s*=' })
+    $lines += 'app_DefaultSelectionString = "-sel:all,+sel:video,+sel:audio"'
+    Set-Content -LiteralPath $conf -Value $lines -Encoding ASCII
+    Write-Host 'No-subtitles mode: MakeMKV will keep video and audio only (its settings are restored at the end).' -ForegroundColor Yellow
+    Write-Host ''
+}
+try {
 foreach ($t in $todo) {
     $n++
     $row = $t.Row; $name = $row.Name
@@ -207,6 +231,15 @@ foreach ($t in $todo) {
         Write-Host ('  COPY FAILED: {0}' -f $rec.Detail) -ForegroundColor Red
     }
     [void]$report.Add([pscustomobject]$rec)
+}
+} finally {
+    if ($NoSubtitles) {
+        try {
+            if ($confExisted -and $confBackup) { Copy-Item -LiteralPath $confBackup -Destination $conf -Force; Remove-Item -LiteralPath $confBackup -Force }
+            elseif (-not $confExisted) { Remove-Item -LiteralPath $conf -Force -ErrorAction SilentlyContinue }
+            Write-Host 'MakeMKV settings restored.'
+        } catch { Write-Host ("Could not restore MakeMKV settings automatically. A backup is at: $confBackup") -ForegroundColor Yellow }
+    }
 }
 
 $csv = Join-Path $StagingRoot 'MakeMKV_retry_results.csv'
