@@ -30,7 +30,8 @@ param(
                                 'JESUS_OF_NAZARETH_D1', 'Tron Legacy', 'Brothers', 'Scanners'),
     [string[]]$Only = @(),
     [int]$Limit = 0,
-    [switch]$NoSubtitles
+    [switch]$NoSubtitles,
+    [switch]$EnglishSubtitles
 )
 
 $ErrorActionPreference = 'Stop'
@@ -125,7 +126,8 @@ $confDir = Join-Path $env:USERPROFILE '.MakeMKV'
 $conf = Join-Path $confDir 'settings.conf'
 $confExisted = Test-Path -LiteralPath $conf
 $confBackup = $null
-if ($NoSubtitles) {
+$changeConf = ($NoSubtitles -or $EnglishSubtitles)
+if ($changeConf) {
     New-Item -ItemType Directory -Path $confDir -Force | Out-Null
     $lines = @()
     if ($confExisted) {
@@ -134,9 +136,15 @@ if ($NoSubtitles) {
         $lines = @(Get-Content -LiteralPath $conf)
     }
     $lines = @($lines | Where-Object { $_ -notmatch '^\s*app_DefaultSelectionString\s*=' })
-    $lines += 'app_DefaultSelectionString = "-sel:all,+sel:video,+sel:audio"'
+    if ($EnglishSubtitles) {
+        $lines += 'app_DefaultSelectionString = "-sel:all,+sel:video,+sel:audio,+sel:subtitle&(eng)"'
+        $modeText = 'English subtitles mode: MakeMKV will keep video, all audio and English subtitles only'
+    } else {
+        $lines += 'app_DefaultSelectionString = "-sel:all,+sel:video,+sel:audio"'
+        $modeText = 'No-subtitles mode: MakeMKV will keep video and audio only'
+    }
     Set-Content -LiteralPath $conf -Value $lines -Encoding ASCII
-    Write-Host 'No-subtitles mode: MakeMKV will keep video and audio only (its settings are restored at the end).' -ForegroundColor Yellow
+    Write-Host ($modeText + ' (its settings are restored at the end).') -ForegroundColor Yellow
     Write-Host ''
 }
 try {
@@ -233,7 +241,7 @@ foreach ($t in $todo) {
     [void]$report.Add([pscustomobject]$rec)
 }
 } finally {
-    if ($NoSubtitles) {
+    if ($changeConf) {
         try {
             if ($confExisted -and $confBackup) { Copy-Item -LiteralPath $confBackup -Destination $conf -Force; Remove-Item -LiteralPath $confBackup -Force }
             elseif (-not $confExisted) { Remove-Item -LiteralPath $conf -Force -ErrorAction SilentlyContinue }
