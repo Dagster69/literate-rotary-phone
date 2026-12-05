@@ -129,6 +129,7 @@ foreach ($t in $todo) {
     $rec = [ordered]@{ Genre = $row.Genre; Name = $name; Verdict = ''; MkvLength = ''; MkvGB = ''; Detail = ''; Staged = $out; Dest = $t.Dest }
     $mkvArgs = 'mkv "file:{0}" all "{1}" --minlength={2}' -f $t.Src, $out, ($MinMinutes * 60)
     $p = Start-Process -FilePath $exe -ArgumentList $mkvArgs -NoNewWindow -PassThru -RedirectStandardOutput $log
+    $null = $p.Handle   # keeps the process handle so ExitCode can be read afterwards
     if (-not $p.WaitForExit($TimeoutMinutes * 60 * 1000)) {
         try { Stop-Process -Id $p.Id -Force } catch { }
         $rec.Verdict = 'TIMED OUT'; $rec.Detail = "MakeMKV was stopped after $TimeoutMinutes minutes"
@@ -151,6 +152,11 @@ foreach ($t in $todo) {
     $dvdMin = ConvertTo-Minutes $row.DvdLength
     $dvdGB = 0.0
     [void][double]::TryParse($row.DvdGB, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$dvdGB)
+    if ($dvdGB -le 0) {
+        # The results row has no DVD size (rows rebuilt from a log): measure the DVD folder itself.
+        $srcBytes = (Get-ChildItem -LiteralPath $t.Src -Recurse -File -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
+        if ($srcBytes) { $dvdGB = [double]$srcBytes / 1GB }
+    }
     $problems = New-Object System.Collections.ArrayList
     $known = $false
     if ($files.Count -gt 1) { [void]$problems.Add(('{0} titles were ripped, not one' -f $files.Count)) }
