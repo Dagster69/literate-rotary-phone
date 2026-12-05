@@ -25,7 +25,7 @@ param(
     [string]$OutputRoot = '\\NASDE4EB7\Multimedia\MKV Movies',
     [string]$StagingRoot = 'F:\MakeMKV-staging',
     [int]$MinMinutes = 30,
-    [int]$TimeoutMinutes = 60,
+    [int]$TimeoutMinutes = 30,
     [string[]]$IncludeCheck = @('SOURCE_CODE', '47 RONIN', 'THE_SOCIAL_NETWORK_', 'THIS_CHRISTMAS', 'ONCE_UPON_A_TIME_IN_HOLLYWOOD',
                                 'JESUS_OF_NAZARETH_D1', 'Tron Legacy', 'Brothers', 'Scanners'),
     [string[]]$Only = @(),
