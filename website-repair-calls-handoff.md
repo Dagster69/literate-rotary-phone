@@ -36,7 +36,7 @@ Add one line above the form:
 Add one sentence near the top of each:
 `This is a digitising service. We don't repair turntables, cassette decks or speakers.`
 
-## Off-site (owner to do by hand)
-Check the Google Business Profile: primary and secondary categories (nothing
-like "electronics repair", "audio visual repair" or "stereo store"; use
-"Video duplication service" or similar), the services list and the description.
+## Off-site (already done, 7 Dec 2026)
+The Google Business Profile has already been updated: the description now says
+"we repair tapes only, not equipment", the service is renamed "Broken tape
+recovery", and an empty duplicate service was removed. No action needed there.
