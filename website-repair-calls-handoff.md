@@ -37,6 +37,23 @@ Add one sentence near the top of each:
 `This is a digitising service. We don't repair turntables, cassette decks or speakers.`
 
 ## Off-site (already done, 7 Dec 2026)
-The Google Business Profile has already been updated: the description now says
-"we repair tapes only, not equipment", the service is renamed "Broken tape
-recovery", and an empty duplicate service was removed. No action needed there.
+The Google Business Profile has already been updated: the "VHS & cassette tape
+repair" service is renamed "Broken tape recovery", and an empty duplicate
+service was removed. No action needed there.
+
+The new Google description is below. Use it as the reference for how the
+business describes itself: media duplication first (cassettes, video tapes,
+cine film, slides, negatives, photos), the studio second, and a clear line
+that we repair tapes only, not equipment. Where the site's homepage intro or
+meta description disagrees with this, bring it in line.
+
+> Sound Lounge Cambridge is a media duplication and digitising service in
+> Leamington. We transfer audio cassettes, VHS, VHS-C, MiniDV, Video8, Hi8 and
+> Digital8 tapes, 8mm and Super 8 film, 35mm slides and negatives, and photos
+> to USB or download. We also do vinyl records and DVDs, repair snapped, chewed
+> and mouldy tapes, and convert PAL/NTSC video. Broadcast professional with 30+
+> years in TV and film — ex-BBC London and Channel 7 Australia. Free Cambridge
+> pickup and interest-free Memory Layby. Most jobs take 4-6 days. Our
+> soundproofed studio is also available for podcasts, life story recordings,
+> audiobooks, voiceovers and ads for local businesses. Note: we repair tapes
+> only, not record players, speakers, stereos, VCRs or other equipment.
