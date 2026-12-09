@@ -2,9 +2,14 @@
 setlocal
 rem ------------------------------------------------------------------
 rem  Joins every .VOB in a disc folder (in disc order) into ONE .mp4
-rem  Use: drag the disc folder (e.g. G:\Cars Handbrake\Disc1) onto
-rem  this file, OR copy this file into the disc folder and double-click.
-rem  Output: <FolderName>.mp4 inside that folder (e.g. Disc1.mp4)
+rem  and ONE .mov of the same quality.
+rem
+rem  Quality: 50 fps deinterlace (bwdif), x264 slow preset, CRF 17,
+rem  AAC 256k. The .mov is repackaged from the .mp4 with no re-encode.
+rem
+rem  Use: drag the disc folder (e.g. F:\DVD_Recovery\Disc1) onto this
+rem  file, OR copy this file into the disc folder and double-click.
+rem  Output: <FolderName>.mp4 and .mov inside that folder.
 rem ------------------------------------------------------------------
 
 if not "%~1"=="" (cd /d "%~1") else (cd /d "%~dp0")
@@ -39,25 +44,32 @@ if %COUNT%==0 (
 )
 
 echo.
-echo Converting to "%DISC%.mp4" ... this can take a while.
+echo Converting to "%DISC%.mp4" ... this can take a long time.
 echo.
 
-ffmpeg -hide_banner -fflags +genpts -f concat -safe 0 -i vob_list.txt ^
-  -sn -dn ^
-  -vf yadif -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p ^
-  -c:a aac -b:a 192k -ac 2 ^
-  -movflags +faststart "%DISC%.mp4"
-
+ffmpeg -hide_banner -fflags +genpts -f concat -safe 0 -i vob_list.txt -sn -dn -vf bwdif=1 -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 256k -ac 2 -movflags +faststart "%DISC%.mp4"
 if errorlevel 1 (
   echo.
-  echo ffmpeg reported an error - see the messages above.
+  echo ffmpeg reported an error - see the messages above. Removing the incomplete MP4.
+  if exist "%DISC%.mp4" del "%DISC%.mp4"
   pause
   exit /b 1
 )
 
 del vob_list.txt
+
 echo.
-echo Done: %CD%\%DISC%.mp4
+echo Making the MOV copy - no re-encode.
+ffmpeg -hide_banner -i "%DISC%.mp4" -c copy -movflags +faststart "%DISC%.mov"
+if errorlevel 1 (
+  echo The MOV step failed. Removing the incomplete MOV.
+  if exist "%DISC%.mov" del "%DISC%.mov"
+  pause
+  exit /b 1
+)
+
+echo.
+echo Done: %CD%\%DISC%.mp4 and .mov
 where ffprobe >nul 2>&1 && (
   for /f "delims=" %%D in ('ffprobe -v error -show_entries format^=duration -sexagesimal -of default^=nw^=1:nk^=1 "%DISC%.mp4"') do echo Length: %%D
 )
