@@ -41,7 +41,7 @@ if exist "%OUT%" (
 ffmpeg -hide_banner -probesize 200M -analyzeduration 200M ^
   -fflags +genpts+discardcorrupt -err_detect ignore_err ^
   -f mpeg -i "%SRC%" ^
-  -map 0:v:0 -map 0:a:0? ^
+  -sn -dn ^
   -vf yadif -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p ^
   -c:a aac -b:a 192k -ac 2 ^
   -movflags +faststart "%OUT%"

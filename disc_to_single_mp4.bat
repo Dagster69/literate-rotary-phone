@@ -43,7 +43,7 @@ echo Converting to "%DISC%.mp4" ... this can take a while.
 echo.
 
 ffmpeg -hide_banner -fflags +genpts -f concat -safe 0 -i vob_list.txt ^
-  -map 0:v:0 -map 0:a:0? ^
+  -sn -dn ^
   -vf yadif -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p ^
   -c:a aac -b:a 192k -ac 2 ^
   -movflags +faststart "%DISC%.mp4"
